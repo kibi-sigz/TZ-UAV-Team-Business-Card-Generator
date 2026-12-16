@@ -36,400 +36,212 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .wrap {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 64px; }
 
     header.top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 24px;
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 14px; margin-bottom: 24px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; }
     .badge {
       background: linear-gradient(135deg, #2563EB, #6D4AFF);
-      color: #fff;
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: .06em;
-      padding: 7px 10px;
-      border-radius: 9px;
+      color: #fff; font-weight: 800; font-size: 12px;
+      letter-spacing: .06em; padding: 7px 10px; border-radius: 9px;
     }
-
-    .top h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .top p {
-      margin: 2px 0 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .top h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .top p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 
     .layout {
-      display: grid;
-      grid-template-columns: 400px 1fr;
-      gap: 24px;
-      align-items: start;
+      display: grid; grid-template-columns: 400px 1fr;
+      gap: 24px; align-items: start;
     }
-
-    @media (max-width: 980px) {
-      .layout { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
 
     .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
       box-shadow: 0 1px 2px rgba(16,24,40,.05);
     }
-
     .panel + .panel { margin-top: 16px; }
-
     .panel h2 {
-      margin: 0 0 12px;
-      font-size: 13px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: .1em;
-      color: var(--blue-600);
+      margin: 0 0 12px; font-size: 13px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .1em; color: var(--blue-600);
     }
 
     label.field {
-      display: block;
-      margin-bottom: 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--muted);
+      display: block; margin-bottom: 12px;
+      font-size: 12.5px; font-weight: 700; color: var(--muted);
     }
-
     label.field span {
-      display: block;
-      margin-bottom: 5px;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      font-size: 11px;
+      display: block; margin-bottom: 5px;
+      text-transform: uppercase; letter-spacing: .05em; font-size: 11px;
     }
 
     select, input[type="text"], input[type="email"], input[type="url"] {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 14.5px;
-      color: var(--text);
-      background: #fff;
-      outline: none;
+      width: 100%; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: 10px;
+      font-family: inherit; font-size: 14.5px; color: var(--text);
+      background: #fff; outline: none;
     }
-
     select:focus, input:focus {
       border-color: var(--blue-600);
       box-shadow: 0 0 0 3px rgba(29,78,216,.15);
     }
 
     /* Photo cropper */
-    .photo-tools {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
+    .photo-tools { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 
     .crop-stage {
-      position: relative;
-      width: 240px;
-      height: 240px;
-      border-radius: 50%;
-      overflow: hidden;
+      position: relative; width: 240px; height: 240px;
+      border-radius: 50%; overflow: hidden;
       background: radial-gradient(circle at 50% 40%, #1a3560, #0B1F3A);
       border: 2px solid var(--border);
       box-shadow: inset 0 0 0 3px rgba(255,255,255,.85);
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
+      cursor: pointer; touch-action: none; user-select: none;
     }
+    .crop-stage.has-photo { cursor: grab; }
+    .crop-stage.has-photo:active { cursor: grabbing; }
 
-    .crop-stage:active { cursor: grabbing; }
-
-    .crop-stage canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      pointer-events: none;
-    }
+    .crop-stage canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
 
     .crop-overlay {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
+      position: absolute; inset: 0; border-radius: 50%;
       border: 3px dashed rgba(217,164,65,.9);
       pointer-events: none;
       box-shadow: inset 0 0 0 1px rgba(255,255,255,.4);
     }
 
     .crop-empty-hint {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: rgba(255,255,255,.75);
-      font-size: 12.5px;
-      font-weight: 600;
-      text-align: center;
-      padding: 20px;
-      pointer-events: none;
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; color: rgba(255,255,255,.78);
+      font-size: 12.5px; font-weight: 600; text-align: center;
+      padding: 20px; pointer-events: none;
     }
-
     .crop-empty-hint.hidden { display: none; }
 
     .zoom-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      font-size: 12px; font-weight: 700; color: var(--muted);
     }
-
-    .zoom-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--blue-600);
-    }
+    .zoom-row input[type="range"] { flex: 1; accent-color: var(--blue-600); }
 
     .photo-buttons {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
     }
 
+    .file-btn, .btn-mini {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 12px; border-radius: 10px;
+      font-family: inherit; font-weight: 700; font-size: 13px;
+      cursor: pointer; text-align: center; transition: background .12s ease;
+    }
     .file-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--blue-50);
-      border: 1px solid #DCE7FF;
-      color: var(--blue-600);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      text-align: center;
-      transition: background .12s ease;
+      background: var(--blue-50); border: 1px solid #DCE7FF; color: var(--blue-600);
     }
-
     .file-btn:hover { background: #E1ECFF; }
-    .file-btn input { display: none; }
-
     .btn-mini {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background .12s ease;
+      border: 1px solid var(--border); background: #fff; color: var(--text);
     }
-
     .btn-mini:hover { background: #F5F8FD; }
 
+    .visually-hidden-file {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    .photo-status {
+      width: 100%; font-size: 12px; font-weight: 600;
+      text-align: center; min-height: 18px; color: var(--muted);
+    }
+    .photo-status.error { color: #B42318; }
+    .photo-status.ok { color: #067647; }
+
     .contact-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
     }
-
     .contact-toggle label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      background: #fff;
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; cursor: pointer; font-size: 13px;
+      font-weight: 600; background: #fff;
     }
-
     .contact-toggle input { accent-color: var(--blue-600); }
-
     .contact-toggle label.active {
-      border-color: var(--blue-600);
-      background: var(--blue-50);
-      color: var(--blue-600);
+      border-color: var(--blue-600); background: var(--blue-50); color: var(--blue-600);
     }
 
     .custom-fields {
-      margin-top: 10px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border);
+      margin-top: 10px; padding-top: 12px; border-top: 1px dashed var(--border);
     }
-
     .custom-fields.hidden { display: none; }
 
-    .actions {
-      display: grid;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
+    .actions { display: grid; gap: 10px; margin-top: 14px; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      border: 1px solid transparent;
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; padding: 12px 16px; border-radius: 10px;
+      font-family: inherit; font-weight: 700; font-size: 14px;
+      cursor: pointer; border: 1px solid transparent;
       transition: transform .12s ease, background .12s ease;
     }
-
     .btn:hover { transform: translateY(-1px); }
     .btn-primary { background: var(--navy-800); color: #fff; }
     .btn-primary:hover { background: var(--blue-600); }
-
-    .btn-soft {
-      background: var(--blue-50);
-      color: var(--blue-600);
-      border-color: #DCE7FF;
-    }
+    .btn-soft { background: var(--blue-50); color: var(--blue-600); border-color: #DCE7FF; }
     .btn-soft:hover { background: #E1ECFF; }
 
-    .preview-area {
-      display: grid;
-      gap: 20px;
-    }
-
+    .preview-area { display: grid; gap: 20px; }
     .card-preview {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
       box-shadow: 0 1px 2px rgba(16,24,40,.05);
     }
-
     .card-preview-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: .08em;
-      color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; font-size: 12px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
     }
-
     .card-preview-head span.tag {
-      background: #F1F5FB;
-      color: var(--navy-800);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
+      background: #F1F5FB; color: var(--navy-800);
+      padding: 4px 8px; border-radius: 6px; font-size: 11px;
     }
-
     canvas.card-canvas {
-      width: 100%;
-      height: auto;
-      aspect-ratio: 90 / 50;
-      display: block;
-      border-radius: 10px;
+      width: 100%; height: auto; aspect-ratio: 90 / 50;
+      display: block; border-radius: 10px;
       box-shadow: 0 14px 34px -18px rgba(11,31,58,.45);
     }
 
     .note-box {
-      font-size: 13px;
-      color: var(--muted);
-      background: #FFF9EC;
-      border: 1px solid #F0D9A8;
-      border-left: 4px solid var(--gold);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-top: 16px;
+      font-size: 13px; color: var(--muted); background: #FFF9EC;
+      border: 1px solid #F0D9A8; border-left: 4px solid var(--gold);
+      border-radius: 12px; padding: 14px 16px; margin-top: 16px;
     }
-
     .note-box strong { color: #5A4308; }
 
-    /* ============ PRINT: exact 90 x 50 mm, 2 pages ============ */
-    @page {
-      size: 90mm 50mm;
-      margin: 0;
-    }
-
+    @page { size: 90mm 50mm; margin: 0; }
     @media print {
       html, body {
-        width: 90mm;
-        height: 50mm;
-        margin: 0 !important;
-        padding: 0 !important;
+        width: 90mm; height: 50mm; margin: 0 !important; padding: 0 !important;
         background: #fff !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
-
-      .wrap > header.top,
-      .controls,
-      .card-preview-head,
-      .note-box,
-      .preview-area .card-preview {
-        border: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        background: transparent !important;
+      .wrap > header.top, .controls, .card-preview-head, .note-box, .preview-area .card-preview {
+        border: 0 !important; padding: 0 !important; box-shadow: none !important; background: transparent !important;
       }
-
       .wrap { padding: 0 !important; max-width: none !important; }
       .layout { display: block !important; }
       .controls { display: none !important; }
       .preview-area { display: block !important; }
       .card-preview { display: block !important; margin: 0 !important; }
-
       #canvasFront {
-        display: block !important;
-        width: 90mm !important;
-        height: 50mm !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        page-break-after: always;
-        break-after: page;
+        display: block !important; width: 90mm !important; height: 50mm !important;
+        border-radius: 0 !important; box-shadow: none !important;
+        page-break-after: always; break-after: page;
       }
-
       #canvasBack {
-        display: block !important;
-        width: 90mm !important;
-        height: 50mm !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
+        display: block !important; width: 90mm !important; height: 50mm !important;
+        border-radius: 0 !important; box-shadow: none !important;
       }
     }
   </style>
@@ -442,19 +254,17 @@
         <span class="badge">TZ·UAV</span>
         <div>
           <h1>Team Business Card Generator</h1>
-          <p>90 × 50 mm · Front English + Circular Photo / Back Russian + QR · Event Role Selector</p>
+          <p>90 × 50 mm · Front English + Circular Photo / Back Russian + QR</p>
         </div>
       </div>
     </header>
 
     <div class="layout">
 
-      <!-- CONTROLS -->
       <div class="controls">
 
         <div class="panel">
           <h2>1. Member &amp; Event Role</h2>
-
           <label class="field">
             <span>Select founder</span>
             <select id="memberSelect">
@@ -470,7 +280,7 @@
             <select id="roleSelect"></select>
           </label>
           <p style="font-size:12px;color:var(--muted);margin:0 0 6px;">
-            Choose the role that fits the event or conversation. Default role is auto-selected when you pick a member.
+            Choose the role that fits the event. Default role is auto-selected when you pick a member.
           </p>
         </div>
 
@@ -478,14 +288,18 @@
           <h2>2. Photo (Optional)</h2>
 
           <div class="photo-tools">
-            <div class="crop-stage" id="cropStage" aria-label="Photo crop area">
+            <div class="crop-stage" id="cropStage" tabindex="0" role="button" aria-label="Upload or drag photo here">
               <canvas id="cropCanvas" width="480" height="480"></canvas>
               <div class="crop-overlay" aria-hidden="true"></div>
               <div class="crop-empty-hint" id="cropEmptyHint">
-                <span>Upload a photo</span>
-                <span style="font-weight:500;opacity:.8;">Drag to reposition · slider to zoom</span>
+                <span>Click, drag or paste a photo</span>
+                <span style="font-weight:500;opacity:.8;">Then drag to move · slider to zoom</span>
               </div>
             </div>
+
+            <!-- Explicit accept list avoids Edge Visual Search popup -->
+            <input class="visually-hidden-file" type="file" id="photoInput"
+                   accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif">
 
             <div class="zoom-row">
               <span>Zoom</span>
@@ -494,16 +308,15 @@
             </div>
 
             <div class="photo-buttons">
-              <label class="file-btn">
-                Upload photo
-                <input type="file" id="photoInput" accept="image/*">
-              </label>
+              <button type="button" class="file-btn" id="btnUploadPhoto">Upload photo</button>
               <button type="button" class="btn-mini" id="btnResetPhoto">Center / Reset</button>
             </div>
 
             <div class="photo-buttons" style="grid-template-columns:1fr;">
               <button type="button" class="btn-mini" id="btnRemovePhoto">Remove photo (use initials)</button>
             </div>
+
+            <div class="photo-status" id="photoStatus"></div>
           </div>
         </div>
 
@@ -567,9 +380,7 @@
 
       </div>
 
-      <!-- PREVIEW -->
       <div class="preview-area">
-
         <div class="card-preview">
           <div class="card-preview-head">
             <span>Front — English + Photo</span>
@@ -585,7 +396,6 @@
           </div>
           <canvas id="canvasBack" class="card-canvas" width="1063" height="591"></canvas>
         </div>
-
       </div>
 
     </div>
@@ -604,80 +414,34 @@
       };
 
       const ROLES = {
-        coordinator: {
-          en: "Initiative Coordinator",
-          ru: "Координатор инициативы"
-        },
-        technical: {
-          en: "Technical & Engineering Lead",
-          ru: "Руководитель технического и инженерного направления"
-        },
-        business: {
-          en: "Business Development & Market Research Lead",
-          ru: "Руководитель развития бизнеса и исследования рынка"
-        },
-        relations: {
-          en: "External Relations & Company Liaison",
-          ru: "Руководитель внешних связей и взаимодействия с компаниями"
-        },
-        events: {
-          en: "Events & Company Contact",
-          ru: "Мероприятия и контакты с компаниями"
-        },
-        research: {
-          en: "UAV Systems & Technical Research",
-          ru: "Исследования БАС и технические исследования"
-        },
-        training: {
-          en: "Training & Capacity Development",
-          ru: "Обучение и развитие компетенций"
-        },
-        support: {
-          en: "Technical Support & Maintenance",
-          ru: "Техническая поддержка и обслуживание"
-        },
-        partnerships: {
-          en: "Strategic Partnerships & Market Development",
-          ru: "Стратегическое партнёрство и развитие рынка"
-        },
-        founder: {
-          en: "Founding Team Member",
-          ru: "Участник команды-основателя"
-        }
+        coordinator: { en: "Initiative Coordinator", ru: "Координатор инициативы" },
+        technical: { en: "Technical & Engineering Lead", ru: "Руководитель технического и инженерного направления" },
+        business: { en: "Business Development & Market Research Lead", ru: "Руководитель развития бизнеса и исследования рынка" },
+        relations: { en: "External Relations & Company Liaison", ru: "Руководитель внешних связей и взаимодействия с компаниями" },
+        events: { en: "Events & Company Contact", ru: "Мероприятия и контакты с компаниями" },
+        research: { en: "UAV Systems & Technical Research", ru: "Исследования БАС и технические исследования" },
+        training: { en: "Training & Capacity Development", ru: "Обучение и развитие компетенций" },
+        support: { en: "Technical Support & Maintenance", ru: "Техническая поддержка и обслуживание" },
+        partnerships: { en: "Strategic Partnerships & Market Development", ru: "Стратегическое партнёрство и развитие рынка" },
+        founder: { en: "Founding Team Member", ru: "Участник команды-основателя" }
       };
 
       const MEMBERS = {
         ndomele: {
-          initials: "NB",
-          nameEn: "Ndomele Buhilya",
-          nameRu: "Ндомеле Бухилья",
-          defaultRole: "coordinator",
-          cityEn: "Samara, Russia",
-          cityRu: "Самара, Россия"
+          initials: "NB", nameEn: "Ndomele Buhilya", nameRu: "Ндомеле Бухилья",
+          defaultRole: "coordinator", cityEn: "Samara, Russia", cityRu: "Самара, Россия"
         },
         salmin: {
-          initials: "SM",
-          nameEn: "Salmin Msimbe",
-          nameRu: "Салмин Мсимбе",
-          defaultRole: "technical",
-          cityEn: "Moscow, Russia",
-          cityRu: "Москва, Россия"
+          initials: "SM", nameEn: "Salmin Msimbe", nameRu: "Салмин Мсимбе",
+          defaultRole: "technical", cityEn: "Moscow, Russia", cityRu: "Москва, Россия"
         },
         clarence: {
-          initials: "CM",
-          nameEn: "Clarence Myanga",
-          nameRu: "Кларенс Мьянга",
-          defaultRole: "business",
-          cityEn: "Moscow, Russia",
-          cityRu: "Москва, Россия"
+          initials: "CM", nameEn: "Clarence Myanga", nameRu: "Кларенс Мьянга",
+          defaultRole: "business", cityEn: "Moscow, Russia", cityRu: "Москва, Россия"
         },
         lucia: {
-          initials: "LR",
-          nameEn: "Lucia Richard",
-          nameRu: "Люсия Ричард",
-          defaultRole: "relations",
-          cityEn: "Moscow, Russia",
-          cityRu: "Москва, Россия"
+          initials: "LR", nameEn: "Lucia Richard", nameRu: "Люсия Ричард",
+          defaultRole: "relations", cityEn: "Moscow, Russia", cityRu: "Москва, Россия"
         }
       };
 
@@ -698,10 +462,12 @@
         cropCanvas: document.getElementById("cropCanvas"),
         cropEmptyHint: document.getElementById("cropEmptyHint"),
         photoInput: document.getElementById("photoInput"),
+        btnUploadPhoto: document.getElementById("btnUploadPhoto"),
         zoomRange: document.getElementById("zoomRange"),
         zoomLabel: document.getElementById("zoomLabel"),
         btnResetPhoto: document.getElementById("btnResetPhoto"),
-        btnRemovePhoto: document.getElementById("btnRemovePhoto")
+        btnRemovePhoto: document.getElementById("btnRemovePhoto"),
+        photoStatus: document.getElementById("photoStatus")
       };
 
       const ctxF = els.canvasFront.getContext("2d");
@@ -723,14 +489,13 @@
         startPanY: 0
       };
 
-      const qr = {
-        dataUrl: "",
-        img: null,
-        loaded: false,
-        lastUrl: ""
-      };
+      const qr = { dataUrl: "", img: null, loaded: false, lastUrl: "" };
 
-      /* ---------- Populate roles dropdown ---------- */
+      function setPhotoStatus(msg, type) {
+        els.photoStatus.textContent = msg || "";
+        els.photoStatus.className = "photo-status" + (type ? " " + type : "");
+      }
+
       function populateRoles() {
         els.roleSelect.innerHTML = "";
         Object.keys(ROLES).forEach(function (key) {
@@ -743,12 +508,9 @@
 
       function setDefaultRoleForMember() {
         const m = MEMBERS[els.memberSelect.value] || MEMBERS.ndomele;
-        if (m.defaultRole && ROLES[m.defaultRole]) {
-          els.roleSelect.value = m.defaultRole;
-        }
+        if (m.defaultRole && ROLES[m.defaultRole]) els.roleSelect.value = m.defaultRole;
       }
 
-      /* ---------- Helpers ---------- */
       function getContactMode() {
         const checked = document.querySelector('input[name="contactMode"]:checked');
         return checked ? checked.value : "team";
@@ -763,27 +525,20 @@
             telegram: els.customTelegram.value.trim()
           };
         }
-        return {
-          email: TEAM_CONTACT.email,
-          phone: TEAM_CONTACT.phone,
-          telegram: ""
-        };
+        return { email: TEAM_CONTACT.email, phone: TEAM_CONTACT.phone, telegram: "" };
       }
 
       function getSelectedRole() {
-        const key = els.roleSelect.value;
-        return ROLES[key] || ROLES.coordinator;
+        return ROLES[els.roleSelect.value] || ROLES.coordinator;
       }
 
-      function shortUrl(url) {
-        return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
-      }
-
+      function shortUrl(url) { return url.replace(/^https?:\/\//, "").replace(/\/$/, ""); }
       function normalizeTelegram(val) {
         if (!val) return "";
         if (/^https?:\/\//i.test(val) || val.startsWith("@")) return val;
         return "@" + val;
       }
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
       function roundRect(ctx, x, y, w, h, r) {
         const radius = Math.min(r, w / 2, h / 2);
@@ -813,11 +568,6 @@
         return lines;
       }
 
-      function clamp(v, min, max) {
-        return Math.max(min, Math.min(max, v));
-      }
-
-      /* ---------- Photo math ---------- */
       function getCoverScale(img) {
         if (!img) return 1;
         return Math.max(STAGE_SIZE / img.naturalWidth, STAGE_SIZE / img.naturalHeight);
@@ -826,19 +576,11 @@
       function getScaledSize() {
         if (!photo.img) return { dw: 0, dh: 0, scale: 1 };
         const scale = getCoverScale(photo.img) * photo.zoom;
-        return {
-          dw: photo.img.naturalWidth * scale,
-          dh: photo.img.naturalHeight * scale,
-          scale
-        };
+        return { dw: photo.img.naturalWidth * scale, dh: photo.img.naturalHeight * scale, scale };
       }
 
       function clampPan() {
-        if (!photo.img) {
-          photo.panX = 0;
-          photo.panY = 0;
-          return;
-        }
+        if (!photo.img) { photo.panX = 0; photo.panY = 0; return; }
         const { dw, dh } = getScaledSize();
         const maxX = Math.max(0, (dw - STAGE_SIZE) / 2);
         const maxY = Math.max(0, (dh - STAGE_SIZE) / 2);
@@ -848,12 +590,13 @@
 
       function drawCropStage() {
         ctxCrop.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
-
         if (!photo.img) {
           els.cropEmptyHint.classList.remove("hidden");
+          els.cropStage.classList.remove("has-photo");
           return;
         }
         els.cropEmptyHint.classList.add("hidden");
+        els.cropStage.classList.add("has-photo");
 
         const { dw, dh } = getScaledSize();
         const cx = STAGE_SIZE / 2 + photo.panX;
@@ -867,7 +610,6 @@
         ctxCrop.restore();
       }
 
-      /* ---------- Card backgrounds ---------- */
       function drawBackground(ctx) {
         const g = ctx.createLinearGradient(0, 0, W, H);
         g.addColorStop(0, "#071326");
@@ -901,8 +643,7 @@
       }
 
       function drawBrandBadge(ctx, x, y) {
-        const bw = 110;
-        const bh = 38;
+        const bw = 110, bh = 38;
         const g = ctx.createLinearGradient(x, y, x + bw, y + bh);
         g.addColorStop(0, "#2563EB");
         g.addColorStop(1, "#6D4AFF");
@@ -917,7 +658,6 @@
         ctx.fillText("TZ·UAV", x + bw / 2, y + bh / 2 + 0.5);
       }
 
-      /* ---------- Draw circular photo on Front card ---------- */
       function drawCardPhoto(ctx, member, cx, cy, radius) {
         ctx.save();
         ctx.beginPath();
@@ -954,7 +694,6 @@
           ctx.textBaseline = "middle";
           ctx.fillText(member.initials || "TZ", cx, cy + 2);
         }
-
         ctx.restore();
 
         ctx.save();
@@ -972,12 +711,10 @@
         ctx.restore();
       }
 
-      /* ---------- Front Card ---------- */
       function drawFront(member, role, contact, siteUrl) {
         const ctx = ctxF;
         ctx.clearRect(0, 0, W, H);
         drawBackground(ctx);
-
         drawBrandBadge(ctx, 54, 42);
 
         ctx.textAlign = "left";
@@ -995,20 +732,13 @@
         ctx.font = "800 50px Inter, Arial, sans-serif";
         const nameLines = wrapLines(ctx, member.nameEn, 600);
         let ny = 186;
-        for (const l of nameLines) {
-          ctx.fillText(l, 54, ny);
-          ny += 56;
-        }
+        for (const l of nameLines) { ctx.fillText(l, 54, ny); ny += 56; }
 
-        // Selected role
         ctx.fillStyle = "#BFD4FF";
         ctx.font = "600 24px Inter, Arial, sans-serif";
         const roleLines = wrapLines(ctx, role.en, 610);
         let ry = ny + 8;
-        for (const l of roleLines) {
-          ctx.fillText(l, 54, ry);
-          ry += 31;
-        }
+        for (const l of roleLines) { ctx.fillText(l, 54, ry); ry += 31; }
 
         ctx.fillStyle = "rgba(255,255,255,0.68)";
         ctx.font = "500 19px Inter, Arial, sans-serif";
@@ -1046,12 +776,10 @@
         ctx.fillText("Tanzania · Russia", W - 54, H - 22);
       }
 
-      /* ---------- Back Card ---------- */
       function drawBack(member, role, siteUrl) {
         const ctx = ctxB;
         ctx.clearRect(0, 0, W, H);
         drawBackground(ctx);
-
         drawBrandBadge(ctx, 54, 42);
 
         ctx.textAlign = "left";
@@ -1060,10 +788,7 @@
         ctx.font = "600 14px Inter, Arial, sans-serif";
         const titleLines = wrapLines(ctx, "ТАНЗАНИЙСКАЯ ИНИЦИАТИВА ПО UAV-ТЕХНОЛОГИЯМ И ИНЖЕНЕРИИ", 560);
         let ty = 112;
-        for (const l of titleLines) {
-          ctx.fillText(l, 54, ty);
-          ty += 20;
-        }
+        for (const l of titleLines) { ctx.fillText(l, 54, ty); ty += 20; }
 
         ctx.fillStyle = "#D9A441";
         ctx.fillRect(54, ty + 8, 68, 4);
@@ -1072,20 +797,13 @@
         ctx.font = "800 42px Inter, Arial, sans-serif";
         const nameLines = wrapLines(ctx, member.nameRu, 590);
         let ny = ty + 64;
-        for (const l of nameLines) {
-          ctx.fillText(l, 54, ny);
-          ny += 48;
-        }
+        for (const l of nameLines) { ctx.fillText(l, 54, ny); ny += 48; }
 
-        // Selected role RU
         ctx.fillStyle = "#BFD4FF";
         ctx.font = "600 21px Inter, Arial, sans-serif";
         const roleLines = wrapLines(ctx, role.ru, 595);
         let ry = ny - 4;
-        for (const l of roleLines) {
-          ctx.fillText(l, 54, ry);
-          ry += 27;
-        }
+        for (const l of roleLines) { ctx.fillText(l, 54, ry); ry += 27; }
 
         ctx.fillStyle = "rgba(255,255,255,0.68)";
         ctx.font = "500 18px Inter, Arial, sans-serif";
@@ -1129,41 +847,19 @@
       }
 
       function ensureQr(url, cb) {
-        if (qr.lastUrl === url && qr.loaded && qr.img) {
-          cb();
-          return;
-        }
-        if (typeof QRCode === "undefined") {
-          qr.loaded = false;
-          qr.img = null;
-          cb();
-          return;
-        }
+        if (qr.lastUrl === url && qr.loaded && qr.img) { cb(); return; }
+        if (typeof QRCode === "undefined") { qr.loaded = false; qr.img = null; cb(); return; }
 
         QRCode.toDataURL(url, {
-          width: 540,
-          margin: 1,
-          color: { dark: "#071326", light: "#FFFFFF" }
+          width: 540, margin: 1, color: { dark: "#071326", light: "#FFFFFF" }
         }).then(function (dataUrl) {
           const img = new Image();
           img.onload = function () {
-            qr.dataUrl = dataUrl;
-            qr.img = img;
-            qr.loaded = true;
-            qr.lastUrl = url;
-            cb();
+            qr.dataUrl = dataUrl; qr.img = img; qr.loaded = true; qr.lastUrl = url; cb();
           };
-          img.onerror = function () {
-            qr.loaded = false;
-            qr.img = null;
-            cb();
-          };
+          img.onerror = function () { qr.loaded = false; qr.img = null; cb(); };
           img.src = dataUrl;
-        }).catch(function () {
-          qr.loaded = false;
-          qr.img = null;
-          cb();
-        });
+        }).catch(function () { qr.loaded = false; qr.img = null; cb(); });
       }
 
       function render() {
@@ -1173,34 +869,144 @@
         const siteUrl = els.siteUrl.value.trim() || "https://kibi-sigz.github.io/tz-uav-site/";
 
         drawCropStage();
-
         ensureQr(siteUrl, function () {
           drawFront(member, role, contact, siteUrl);
           drawBack(member, role, siteUrl);
         });
       }
 
-      /* ---------- Photo handlers ---------- */
-      els.photoInput.addEventListener("change", function (e) {
-        const file = e.target.files && e.target.files[0];
+      /* ---------- Photo loading (resize + error handling) ---------- */
+      function processFile(file) {
         if (!file) return;
 
+        // Check type / extension
+        const name = (file.name || "").toLowerCase();
+        const isHeic = /\.(heic|heif)$/i.test(name) || /heic|heif/i.test(file.type || "");
+        if (isHeic) {
+          setPhotoStatus("HEIC/HEIF not supported here. Please export/convert to JPG or PNG.", "error");
+          return;
+        }
+
+        if (file.type && !file.type.startsWith("image/")) {
+          setPhotoStatus("Please choose an image file (JPG, PNG or WEBP).", "error");
+          return;
+        }
+
+        setPhotoStatus("Loading photo...", "");
+
         const reader = new FileReader();
+        reader.onerror = function () {
+          setPhotoStatus("Could not read the file. Try another photo.", "error");
+        };
         reader.onload = function (ev) {
-          const img = new Image();
-          img.onload = function () {
-            photo.img = img;
-            photo.loaded = true;
-            photo.zoom = 1;
-            photo.panX = 0;
-            photo.panY = 0;
-            els.zoomRange.value = "1";
-            els.zoomLabel.textContent = "1.00×";
-            render();
+          const tempImg = new Image();
+          tempImg.onerror = function () {
+            setPhotoStatus("Could not decode this image. Try JPG or PNG.", "error");
           };
-          img.src = ev.target.result;
+          tempImg.onload = function () {
+            try {
+              // Downscale huge phone images to max 1600px for fast, reliable canvas
+              const maxDim = 1600;
+              const w = tempImg.naturalWidth;
+              const h = tempImg.naturalHeight;
+              if (!w || !h) {
+                setPhotoStatus("Invalid image dimensions.", "error");
+                return;
+              }
+
+              if (Math.max(w, h) > maxDim) {
+                const ratio = maxDim / Math.max(w, h);
+                const cw = Math.round(w * ratio);
+                const ch = Math.round(h * ratio);
+                const off = document.createElement("canvas");
+                off.width = cw;
+                off.height = ch;
+                const octx = off.getContext("2d");
+                octx.drawImage(tempImg, 0, 0, cw, ch);
+                const resized = new Image();
+                resized.onload = function () {
+                  photo.img = resized;
+                  photo.loaded = true;
+                  photo.zoom = 1;
+                  photo.panX = 0;
+                  photo.panY = 0;
+                  els.zoomRange.value = "1";
+                  els.zoomLabel.textContent = "1.00×";
+                  setPhotoStatus("Photo loaded. Drag to move, slider to zoom.", "ok");
+                  render();
+                };
+                resized.onerror = function () {
+                  setPhotoStatus("Could not prepare the image. Try another file.", "error");
+                };
+                resized.src = off.toDataURL("image/jpeg", 0.92);
+              } else {
+                photo.img = tempImg;
+                photo.loaded = true;
+                photo.zoom = 1;
+                photo.panX = 0;
+                photo.panY = 0;
+                els.zoomRange.value = "1";
+                els.zoomLabel.textContent = "1.00×";
+                setPhotoStatus("Photo loaded. Drag to move, slider to zoom.", "ok");
+                render();
+              }
+            } catch (err) {
+              setPhotoStatus("Could not process image. Try a smaller JPG/PNG.", "error");
+            }
+          };
+          tempImg.src = ev.target.result;
         };
         reader.readAsDataURL(file);
+      }
+
+      // Explicit button trigger (reliable across Edge/Chrome/Safari)
+      els.btnUploadPhoto.addEventListener("click", function (e) {
+        e.preventDefault();
+        els.photoInput.value = "";
+        els.photoInput.click();
+      });
+
+      // Clicking the circular stage opens file picker if empty (or always if not dragging)
+      els.cropStage.addEventListener("click", function () {
+        if (!photo.img) {
+          els.photoInput.value = "";
+          els.photoInput.click();
+        }
+      });
+
+      els.photoInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        processFile(file);
+      });
+
+      // Drag & Drop onto circle
+      els.cropStage.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        els.cropStage.style.borderColor = "#1D4ED8";
+      });
+      els.cropStage.addEventListener("dragleave", function () {
+        els.cropStage.style.borderColor = "";
+      });
+      els.cropStage.addEventListener("drop", function (e) {
+        e.preventDefault();
+        els.cropStage.style.borderColor = "";
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        processFile(file);
+      });
+
+      // Paste image (Ctrl+V) anywhere on page
+      document.addEventListener("paste", function (e) {
+        const items = (e.clipboardData && e.clipboardData.items) || [];
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.indexOf("image") === 0) {
+            const file = items[i].getAsFile();
+            if (file) {
+              processFile(file);
+              e.preventDefault();
+              break;
+            }
+          }
+        }
       });
 
       els.zoomRange.addEventListener("input", function () {
@@ -1229,18 +1035,22 @@
         els.photoInput.value = "";
         els.zoomRange.value = "1";
         els.zoomLabel.textContent = "1.00×";
+        setPhotoStatus("Photo removed. Using initials.", "");
         render();
       });
+
+      function getPoint(e) {
+        if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        return { x: e.clientX, y: e.clientY };
+      }
 
       function pointerDown(e) {
         if (!photo.img) return;
         e.preventDefault();
         photo.dragging = true;
         const pt = getPoint(e);
-        photo.startX = pt.x;
-        photo.startY = pt.y;
-        photo.startPanX = photo.panX;
-        photo.startPanY = photo.panY;
+        photo.startX = pt.x; photo.startY = pt.y;
+        photo.startPanX = photo.panX; photo.startPanY = photo.panY;
         if (els.cropStage.setPointerCapture && e.pointerId !== undefined) {
           try { els.cropStage.setPointerCapture(e.pointerId); } catch (err) {}
         }
@@ -1266,17 +1076,7 @@
         drawFront(member, role, contact, siteUrl);
       }
 
-      function pointerUp() {
-        if (!photo.dragging) return;
-        photo.dragging = false;
-      }
-
-      function getPoint(e) {
-        if (e.touches && e.touches.length) {
-          return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        }
-        return { x: e.clientX, y: e.clientY };
-      }
+      function pointerUp() { photo.dragging = false; }
 
       els.cropStage.addEventListener("pointerdown", pointerDown);
       window.addEventListener("pointermove", pointerMove);
@@ -1294,7 +1094,6 @@
         render();
       }, { passive: false });
 
-      /* ---------- Other inputs ---------- */
       els.memberSelect.addEventListener("change", function () {
         setDefaultRoleForMember();
         render();
@@ -1319,7 +1118,6 @@
         el.addEventListener("input", render);
       });
 
-      /* ---------- Export ---------- */
       function downloadCanvas(canvas, filename) {
         const link = document.createElement("a");
         link.download = filename;
@@ -1363,7 +1161,6 @@
         }, 250);
       });
 
-      /* ---------- Init ---------- */
       populateRoles();
       setDefaultRoleForMember();
 
