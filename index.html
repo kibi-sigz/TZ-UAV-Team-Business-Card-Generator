@@ -84,6 +84,13 @@
       box-shadow: 0 0 0 3px rgba(29,78,216,.15);
     }
 
+    .check-row {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 13px; font-weight: 600; color: var(--text);
+      margin: 8px 0 4px; cursor: pointer;
+    }
+    .check-row input { accent-color: var(--blue-600); width: 16px; height: 16px; }
+
     /* Photo cropper */
     .photo-tools { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 
@@ -209,8 +216,8 @@
     }
     canvas.card-canvas {
       width: 100%; height: auto; aspect-ratio: 90 / 50;
-      display: block; border-radius: 10px;
-      box-shadow: 0 14px 34px -18px rgba(11,31,58,.45);
+      display: block; border-radius: 0;
+      filter: drop-shadow(0 14px 24px rgba(11,31,58,.32));
     }
 
     .note-box {
@@ -237,12 +244,12 @@
       .card-preview { display: block !important; margin: 0 !important; }
       #canvasFront {
         display: block !important; width: 90mm !important; height: 50mm !important;
-        border-radius: 0 !important; box-shadow: none !important;
+        border-radius: 0 !important; box-shadow: none !important; filter: none !important;
         page-break-after: always; break-after: page;
       }
       #canvasBack {
         display: block !important; width: 90mm !important; height: 50mm !important;
-        border-radius: 0 !important; box-shadow: none !important;
+        border-radius: 0 !important; box-shadow: none !important; filter: none !important;
       }
     }
   </style>
@@ -255,7 +262,7 @@
         <span class="badge">TZ·UAV</span>
         <div>
           <h1>Team Business Card Generator</h1>
-          <p>90 × 50 mm · Front English + Circular Photo / Back Russian + Built-in QR</p>
+          <p>90 × 50 mm (300 DPI) · Rounded corners R 4 mm · Built-in QR</p>
         </div>
       </div>
     </header>
@@ -369,6 +376,15 @@
             <input type="url" id="siteUrl" value="https://kibi-sigz.github.io/tz-uav-site/">
           </label>
 
+          <label class="check-row">
+            <input type="checkbox" id="roundedToggle" checked>
+            <span>Rounded corners (R 4 mm)</span>
+          </label>
+          <p style="font-size:11.5px;color:var(--muted);margin:0 0 6px;">
+            ON: transparent rounded corners in PNG (digital / print-on-demand).<br>
+            OFF: full rectangular artwork (give to print shop to die-cut corners).
+          </p>
+
           <div class="actions">
             <button type="button" class="btn btn-primary" id="btnPrint">Print / Save PDF (90×50 mm)</button>
             <button type="button" class="btn btn-soft" id="btnPngFront">Download Front PNG</button>
@@ -379,11 +395,13 @@
 
         <div class="note-box">
           <strong>Print shop settings:</strong><br>
-          • Paper size: <strong>90 × 50 mm</strong><br>
+          • Standard size: <strong>90 × 50 mm</strong> (US 89 × 51 mm is nearly identical)<br>
+          • Resolution: <strong>300 DPI</strong> (1063 × 591 px)<br>
           • Scale: <strong>100% / Actual size</strong><br>
           • Margins: <strong>None</strong><br>
           • Enable <strong>Background graphics</strong><br>
           • Duplex: <strong>Flip on short edge</strong><br>
+          • Corner radius: <strong>R 4 mm</strong> (or uncheck &amp; ask shop to die-cut)<br>
           • Keep disclaimer: <em>Exploratory initiative · Not an authorized partner</em>
         </div>
 
@@ -393,7 +411,7 @@
         <div class="card-preview">
           <div class="card-preview-head">
             <span>Front — English + Photo</span>
-            <span class="tag">90 × 50 mm</span>
+            <span class="tag">90 × 50 mm · 300 DPI</span>
           </div>
           <canvas id="canvasFront" class="card-canvas" width="1063" height="591"></canvas>
         </div>
@@ -401,7 +419,7 @@
         <div class="card-preview">
           <div class="card-preview-head">
             <span>Back — Russian + QR</span>
-            <span class="tag">90 × 50 mm</span>
+            <span class="tag">90 × 50 mm · 300 DPI</span>
           </div>
           <canvas id="canvasBack" class="card-canvas" width="1063" height="591"></canvas>
         </div>
@@ -779,6 +797,7 @@
 
       const W = 1063;
       const H = 591;
+      const CORNER_RADIUS = 47; // 4 mm on 90 mm width at 300 DPI
 
       const TEAM_CONTACT = {
         email: "ndomelebuhilya@Yandex.ru",
@@ -827,6 +846,7 @@
         customPhone: document.getElementById("customPhone"),
         customTelegram: document.getElementById("customTelegram"),
         siteUrl: document.getElementById("siteUrl"),
+        roundedToggle: document.getElementById("roundedToggle"),
         canvasFront: document.getElementById("canvasFront"),
         canvasBack: document.getElementById("canvasBack"),
 
@@ -864,6 +884,10 @@
       };
 
       const qr = { dataUrl: "", img: null, loaded: false, lastUrl: "" };
+
+      function getUseRounded() {
+        return els.roundedToggle ? els.roundedToggle.checked : true;
+      }
 
       function setPhotoStatus(msg, type) {
         els.photoStatus.textContent = msg || "";
@@ -984,6 +1008,15 @@
         ctxCrop.restore();
       }
 
+      function clipCardShape(ctx) {
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        if (getUseRounded()) {
+          roundRect(ctx, 0, 0, W, H, CORNER_RADIUS);
+          ctx.clip();
+        }
+      }
+
       function drawBackground(ctx) {
         const g = ctx.createLinearGradient(0, 0, W, H);
         g.addColorStop(0, "#071326");
@@ -1087,7 +1120,7 @@
 
       function drawFront(member, role, contact, siteUrl) {
         const ctx = ctxF;
-        ctx.clearRect(0, 0, W, H);
+        clipCardShape(ctx);
         drawBackground(ctx);
         drawBrandBadge(ctx, 54, 42);
 
@@ -1148,11 +1181,13 @@
         ctx.textAlign = "right";
         ctx.fillStyle = "rgba(255,255,255,0.45)";
         ctx.fillText("Tanzania · Russia", W - 54, H - 22);
+
+        ctx.restore();
       }
 
       function drawBack(member, role, siteUrl) {
         const ctx = ctxB;
-        ctx.clearRect(0, 0, W, H);
+        clipCardShape(ctx);
         drawBackground(ctx);
         drawBrandBadge(ctx, 54, 42);
 
@@ -1218,6 +1253,8 @@
         ctx.font = "500 14.5px Inter, Arial, sans-serif";
         ctx.textBaseline = "middle";
         ctx.fillText("Исследовательский этап · Не является авторизованным партнёром", 54, H - 22);
+
+        ctx.restore();
       }
 
       function ensureQr(url, cb) {
@@ -1524,6 +1561,7 @@
 
       els.roleSelect.addEventListener("change", render);
       els.siteUrl.addEventListener("input", render);
+      els.roundedToggle.addEventListener("change", render);
 
       els.contactModeInputs.forEach(function (input) {
         input.addEventListener("change", function () {
