@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>TZ·UAV — Team Business Card Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <style>
+    :root {
+      --navy-900: #071326;
+      --navy-800: #0B1F3A;
+      --blue-600: #1D4ED8;
+      --blue-50: #EEF4FF;
+      --gold: #D9A441;
+      --bg: #F5F7FB;
+      --surface: #FFFFFF;
+      --text: #101828;
+      --muted: #5B6B82;
+      --border: #E3E8F2;
+      --radius: 14px;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header.top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #2563EB, #6D4AFF);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: .06em;
+      padding: 7px 10px;
+      border-radius: 9px;
+    }
+
+    .top h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .top p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(16,24,40,.05);
+    }
+
+    .panel + .panel { margin-top: 16px; }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--blue-600);
+    }
+
+    label.field {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    label.field span {
+      display: block;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      font-size: 11px;
+    }
+
+    select, input[type="text"], input[type="email"], input[type="url"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 3px rgba(29,78,216,.15);
+    }
+
+    /* Photo cropper */
+    .photo-tools {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .crop-stage {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #1a3560, #0B1F3A);
+      border: 2px solid var(--border);
+      box-shadow: inset 0 0 0 3px rgba(255,255,255,.85);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .crop-stage:active { cursor: grabbing; }
+
+    .crop-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .crop-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px dashed rgba(217,164,65,.9);
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.4);
+    }
+
+    .crop-empty-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: rgba(255,255,255,.75);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      padding: 20px;
+      pointer-events: none;
+    }
+
+    .crop-empty-hint.hidden { display: none; }
+
+    .zoom-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .zoom-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--blue-600);
+    }
+
+    .photo-buttons {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--blue-50);
+      border: 1px solid #DCE7FF;
+      color: var(--blue-600);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      transition: background .12s ease;
+    }
+
+    .file-btn:hover { background: #E1ECFF; }
+    .file-btn input { display: none; }
+
+    .btn-mini {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .12s ease;
+    }
+
+    .btn-mini:hover { background: #F5F8FD; }
+
+    .contact-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .contact-toggle label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fff;
+    }
+
+    .contact-toggle input { accent-color: var(--blue-600); }
+
+    .contact-toggle label.active {
+      border-color: var(--blue-600);
+      background: var(--blue-50);
+      color: var(--blue-600);
+    }
+
+    .custom-fields {
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .custom-fields.hidden { display: none; }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform .12s ease, background .12s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--navy-800); color: #fff; }
+    .btn-primary:hover { background: var(--blue-600); }
+
+    .btn-soft {
+      background: var(--blue-50);
+      color: var(--blue-600);
+      border-color: #DCE7FF;
+    }
+    .btn-soft:hover { background: #E1ECFF; }
+
+    .preview-area {
+      display: grid;
+      gap: 20px;
+    }
+
+    .card-preview {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 2px rgba(16,24,40,.05);
+    }
+
+    .card-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+    }
+
+    .card-preview-head span.tag {
+      background: #F1F5FB;
+      color: var(--navy-800);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    canvas.card-canvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 90 / 50;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 14px 34px -18px rgba(11,31,58,.45);
+    }
+
+    .note-box {
+      font-size: 13px;
+      color: var(--muted);
+      background: #FFF9EC;
+      border: 1px solid #F0D9A8;
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 16px;
+    }
+
+    .note-box strong { color: #5A4308; }
+
+    /* ============ PRINT: exact 90 x 50 mm, 2 pages ============ */
+    @page {
+      size: 90mm 50mm;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 90mm;
+        height: 50mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .wrap > header.top,
+      .controls,
+      .card-preview-head,
+      .note-box,
+      .preview-area .card-preview {
+        border: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+      }
+
+      .wrap { padding: 0 !important; max-width: none !important; }
+      .layout { display: block !important; }
+      .controls { display: none !important; }
+      .preview-area { display: block !important; }
+      .card-preview { display: block !important; margin: 0 !important; }
+
+      #canvasFront {
+        display: block !important;
+        width: 90mm !important;
+        height: 50mm !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      #canvasBack {
+        display: block !important;
+        width: 90mm !important;
+        height: 50mm !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <span class="badge">TZ·UAV</span>
+        <div>
+          <h1>Team Business Card Generator</h1>
+          <p>90 × 50 mm · Front English + Circular Photo / Back Russian + QR · Event Role Selector</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+
+      <!-- CONTROLS -->
+      <div class="controls">
+
+        <div class="panel">
+          <h2>1. Member &amp; Event Role</h2>
+
+          <label class="field">
+            <span>Select founder</span>
+            <select id="memberSelect">
+              <option value="ndomele">Ndomele Buhilya (Samara)</option>
+              <option value="salmin">Salmin Msimbe (Moscow)</option>
+              <option value="clarence">Clarence Myanga (Moscow)</option>
+              <option value="lucia">Lucia Richard (Moscow)</option>
+            </select>
+          </label>
+
+          <label class="field" style="margin-bottom:4px;">
+            <span>Role for this event / card</span>
+            <select id="roleSelect"></select>
+          </label>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 6px;">
+            Choose the role that fits the event or conversation. Default role is auto-selected when you pick a member.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2>2. Photo (Optional)</h2>
+
+          <div class="photo-tools">
+            <div class="crop-stage" id="cropStage" aria-label="Photo crop area">
+              <canvas id="cropCanvas" width="480" height="480"></canvas>
+              <div class="crop-overlay" aria-hidden="true"></div>
+              <div class="crop-empty-hint" id="cropEmptyHint">
+                <span>Upload a photo</span>
+                <span style="font-weight:500;opacity:.8;">Drag to reposition · slider to zoom</span>
+              </div>
+            </div>
+
+            <div class="zoom-row">
+              <span>Zoom</span>
+              <input type="range" id="zoomRange" min="1" max="4" step="0.01" value="1">
+              <span id="zoomLabel">1.00×</span>
+            </div>
+
+            <div class="photo-buttons">
+              <label class="file-btn">
+                Upload photo
+                <input type="file" id="photoInput" accept="image/*">
+              </label>
+              <button type="button" class="btn-mini" id="btnResetPhoto">Center / Reset</button>
+            </div>
+
+            <div class="photo-buttons" style="grid-template-columns:1fr;">
+              <button type="button" class="btn-mini" id="btnRemovePhoto">Remove photo (use initials)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>3. Contact Choice</h2>
+          <div class="contact-toggle" id="contactToggle">
+            <label class="active">
+              <input type="radio" name="contactMode" value="team" checked>
+              Team contact
+            </label>
+            <label>
+              <input type="radio" name="contactMode" value="custom">
+              My own contact
+            </label>
+          </div>
+
+          <div id="customFields" class="custom-fields hidden">
+            <label class="field">
+              <span>Personal Email</span>
+              <input type="email" id="customEmail" placeholder="name@example.com">
+            </label>
+            <label class="field">
+              <span>Phone / WhatsApp</span>
+              <input type="text" id="customPhone" placeholder="+7 ...">
+            </label>
+            <label class="field">
+              <span>Telegram (optional)</span>
+              <input type="text" id="customTelegram" placeholder="@username">
+            </label>
+          </div>
+
+          <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0;">
+            Default team contact: <strong>ndomelebuhilya@Yandex.ru</strong> · <strong>+7 917 031 89 96</strong>
+          </p>
+        </div>
+
+        <div class="panel">
+          <h2>4. Website / QR &amp; Export</h2>
+          <label class="field">
+            <span>Site URL encoded in QR</span>
+            <input type="url" id="siteUrl" value="https://kibi-sigz.github.io/tz-uav-site/">
+          </label>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="btnPrint">Print / Save PDF (90×50 mm)</button>
+            <button type="button" class="btn btn-soft" id="btnPngFront">Download Front PNG</button>
+            <button type="button" class="btn btn-soft" id="btnPngBack">Download Back PNG</button>
+            <button type="button" class="btn btn-soft" id="btnPngBoth">Download Both PNGs</button>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>Print shop settings:</strong><br>
+          • Paper size: <strong>90 × 50 mm</strong><br>
+          • Scale: <strong>100% / Actual size</strong><br>
+          • Margins: <strong>None</strong><br>
+          • Enable <strong>Background graphics</strong><br>
+          • Duplex: <strong>Flip on short edge</strong><br>
+          • Keep disclaimer: <em>Exploratory initiative · Not an authorized partner</em>
+        </div>
+
+      </div>
+
+      <!-- PREVIEW -->
+      <div class="preview-area">
+
+        <div class="card-preview">
+          <div class="card-preview-head">
+            <span>Front — English + Photo</span>
+            <span class="tag">90 × 50 mm</span>
+          </div>
+          <canvas id="canvasFront" class="card-canvas" width="1063" height="591"></canvas>
+        </div>
+
+        <div class="card-preview">
+          <div class="card-preview-head">
+            <span>Back — Russian + QR</span>
+            <span class="tag">90 × 50 mm</span>
+          </div>
+          <canvas id="canvasBack" class="card-canvas" width="1063" height="591"></canvas>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const W = 1063;
+      const H = 591;
+
+      const TEAM_CONTACT = {
+        email: "ndomelebuhilya@Yandex.ru",
+        phone: "+7 917 031 89 96"
+      };
+
+      const ROLES = {
+        coordinator: {
+          en: "Initiative Coordinator",
+          ru: "Координатор инициативы"
+        },
+        technical: {
+          en: "Technical & Engineering Lead",
+          ru: "Руководитель технического и инженерного направления"
+        },
+        business: {
+          en: "Business Development & Market Research Lead",
+          ru: "Руководитель развития бизнеса и исследования рынка"
+        },
+        relations: {
+          en: "External Relations & Company Liaison",
+          ru: "Руководитель внешних связей и взаимодействия с компаниями"
+        },
+        events: {
+          en: "Events & Company Contact",
+          ru: "Мероприятия и контакты с компаниями"
+        },
+        research: {
+          en: "UAV Systems & Technical Research",
+          ru: "Исследования БАС и технические исследования"
+        },
+        training: {
+          en: "Training & Capacity Development",
+          ru: "Обучение и развитие компетенций"
+        },
+        support: {
+          en: "Technical Support & Maintenance",
+          ru: "Техническая поддержка и обслуживание"
+        },
+        partnerships: {
+          en: "Strategic Partnerships & Market Development",
+          ru: "Стратегическое партнёрство и развитие рынка"
+        },
+        founder: {
+          en: "Founding Team Member",
+          ru: "Участник команды-основателя"
+        }
+      };
+
+      const MEMBERS = {
+        ndomele: {
+          initials: "NB",
+          nameEn: "Ndomele Buhilya",
+          nameRu: "Ндомеле Бухилья",
+          defaultRole: "coordinator",
+          cityEn: "Samara, Russia",
+          cityRu: "Самара, Россия"
+        },
+        salmin: {
+          initials: "SM",
+          nameEn: "Salmin Msimbe",
+          nameRu: "Салмин Мсимбе",
+          defaultRole: "technical",
+          cityEn: "Moscow, Russia",
+          cityRu: "Москва, Россия"
+        },
+        clarence: {
+          initials: "CM",
+          nameEn: "Clarence Myanga",
+          nameRu: "Кларенс Мьянга",
+          defaultRole: "business",
+          cityEn: "Moscow, Russia",
+          cityRu: "Москва, Россия"
+        },
+        lucia: {
+          initials: "LR",
+          nameEn: "Lucia Richard",
+          nameRu: "Люсия Ричард",
+          defaultRole: "relations",
+          cityEn: "Moscow, Russia",
+          cityRu: "Москва, Россия"
+        }
+      };
+
+      const els = {
+        memberSelect: document.getElementById("memberSelect"),
+        roleSelect: document.getElementById("roleSelect"),
+        contactModeInputs: document.querySelectorAll('input[name="contactMode"]'),
+        toggleLabels: document.querySelectorAll("#contactToggle label"),
+        customFields: document.getElementById("customFields"),
+        customEmail: document.getElementById("customEmail"),
+        customPhone: document.getElementById("customPhone"),
+        customTelegram: document.getElementById("customTelegram"),
+        siteUrl: document.getElementById("siteUrl"),
+        canvasFront: document.getElementById("canvasFront"),
+        canvasBack: document.getElementById("canvasBack"),
+
+        cropStage: document.getElementById("cropStage"),
+        cropCanvas: document.getElementById("cropCanvas"),
+        cropEmptyHint: document.getElementById("cropEmptyHint"),
+        photoInput: document.getElementById("photoInput"),
+        zoomRange: document.getElementById("zoomRange"),
+        zoomLabel: document.getElementById("zoomLabel"),
+        btnResetPhoto: document.getElementById("btnResetPhoto"),
+        btnRemovePhoto: document.getElementById("btnRemovePhoto")
+      };
+
+      const ctxF = els.canvasFront.getContext("2d");
+      const ctxB = els.canvasBack.getContext("2d");
+      const ctxCrop = els.cropCanvas.getContext("2d");
+
+      const STAGE_SIZE = 480;
+
+      const photo = {
+        img: null,
+        loaded: false,
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        dragging: false,
+        startX: 0,
+        startY: 0,
+        startPanX: 0,
+        startPanY: 0
+      };
+
+      const qr = {
+        dataUrl: "",
+        img: null,
+        loaded: false,
+        lastUrl: ""
+      };
+
+      /* ---------- Populate roles dropdown ---------- */
+      function populateRoles() {
+        els.roleSelect.innerHTML = "";
+        Object.keys(ROLES).forEach(function (key) {
+          const opt = document.createElement("option");
+          opt.value = key;
+          opt.textContent = ROLES[key].en + " / " + ROLES[key].ru;
+          els.roleSelect.appendChild(opt);
+        });
+      }
+
+      function setDefaultRoleForMember() {
+        const m = MEMBERS[els.memberSelect.value] || MEMBERS.ndomele;
+        if (m.defaultRole && ROLES[m.defaultRole]) {
+          els.roleSelect.value = m.defaultRole;
+        }
+      }
+
+      /* ---------- Helpers ---------- */
+      function getContactMode() {
+        const checked = document.querySelector('input[name="contactMode"]:checked');
+        return checked ? checked.value : "team";
+      }
+
+      function getContact() {
+        const mode = getContactMode();
+        if (mode === "custom") {
+          return {
+            email: els.customEmail.value.trim() || TEAM_CONTACT.email,
+            phone: els.customPhone.value.trim() || TEAM_CONTACT.phone,
+            telegram: els.customTelegram.value.trim()
+          };
+        }
+        return {
+          email: TEAM_CONTACT.email,
+          phone: TEAM_CONTACT.phone,
+          telegram: ""
+        };
+      }
+
+      function getSelectedRole() {
+        const key = els.roleSelect.value;
+        return ROLES[key] || ROLES.coordinator;
+      }
+
+      function shortUrl(url) {
+        return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+      }
+
+      function normalizeTelegram(val) {
+        if (!val) return "";
+        if (/^https?:\/\//i.test(val) || val.startsWith("@")) return val;
+        return "@" + val;
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function wrapLines(ctx, text, maxWidth) {
+        const words = String(text).split(/\s+/);
+        const lines = [];
+        let line = "";
+        for (const word of words) {
+          const test = line ? line + " " + word : word;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      /* ---------- Photo math ---------- */
+      function getCoverScale(img) {
+        if (!img) return 1;
+        return Math.max(STAGE_SIZE / img.naturalWidth, STAGE_SIZE / img.naturalHeight);
+      }
+
+      function getScaledSize() {
+        if (!photo.img) return { dw: 0, dh: 0, scale: 1 };
+        const scale = getCoverScale(photo.img) * photo.zoom;
+        return {
+          dw: photo.img.naturalWidth * scale,
+          dh: photo.img.naturalHeight * scale,
+          scale
+        };
+      }
+
+      function clampPan() {
+        if (!photo.img) {
+          photo.panX = 0;
+          photo.panY = 0;
+          return;
+        }
+        const { dw, dh } = getScaledSize();
+        const maxX = Math.max(0, (dw - STAGE_SIZE) / 2);
+        const maxY = Math.max(0, (dh - STAGE_SIZE) / 2);
+        photo.panX = clamp(photo.panX, -maxX, maxX);
+        photo.panY = clamp(photo.panY, -maxY, maxY);
+      }
+
+      function drawCropStage() {
+        ctxCrop.clearRect(0, 0, STAGE_SIZE, STAGE_SIZE);
+
+        if (!photo.img) {
+          els.cropEmptyHint.classList.remove("hidden");
+          return;
+        }
+        els.cropEmptyHint.classList.add("hidden");
+
+        const { dw, dh } = getScaledSize();
+        const cx = STAGE_SIZE / 2 + photo.panX;
+        const cy = STAGE_SIZE / 2 + photo.panY;
+
+        ctxCrop.save();
+        ctxCrop.beginPath();
+        ctxCrop.arc(STAGE_SIZE / 2, STAGE_SIZE / 2, STAGE_SIZE / 2, 0, Math.PI * 2);
+        ctxCrop.clip();
+        ctxCrop.drawImage(photo.img, cx - dw / 2, cy - dh / 2, dw, dh);
+        ctxCrop.restore();
+      }
+
+      /* ---------- Card backgrounds ---------- */
+      function drawBackground(ctx) {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, "#071326");
+        g.addColorStop(0.55, "#0B1F3A");
+        g.addColorStop(1, "#123056");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        const rg = ctx.createRadialGradient(W - 120, 40, 10, W - 120, 40, 460);
+        rg.addColorStop(0, "rgba(217,164,65,0.20)");
+        rg.addColorStop(1, "rgba(217,164,65,0)");
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
+
+        const rg2 = ctx.createRadialGradient(80, H + 40, 10, 80, H + 40, 420);
+        rg2.addColorStop(0, "rgba(37,99,235,0.28)");
+        rg2.addColorStop(1, "rgba(37,99,235,0)");
+        ctx.fillStyle = rg2;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.035)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= W; x += 64) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 0; y <= H; y += 64) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawBrandBadge(ctx, x, y) {
+        const bw = 110;
+        const bh = 38;
+        const g = ctx.createLinearGradient(x, y, x + bw, y + bh);
+        g.addColorStop(0, "#2563EB");
+        g.addColorStop(1, "#6D4AFF");
+        ctx.fillStyle = g;
+        roundRect(ctx, x, y, bw, bh, 10);
+        ctx.fill();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 16px Inter, Arial, sans-serif";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "center";
+        ctx.fillText("TZ·UAV", x + bw / 2, y + bh / 2 + 0.5);
+      }
+
+      /* ---------- Draw circular photo on Front card ---------- */
+      function drawCardPhoto(ctx, member, cx, cy, radius) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 7, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.10)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.clip();
+
+        if (photo.img) {
+          const diameter = radius * 2;
+          const cover = Math.max(diameter / photo.img.naturalWidth, diameter / photo.img.naturalHeight);
+          const scale = cover * photo.zoom;
+          const dw = photo.img.naturalWidth * scale;
+          const dh = photo.img.naturalHeight * scale;
+
+          const panRatio = diameter / STAGE_SIZE;
+          const px = cx + photo.panX * panRatio;
+          const py = cy + photo.panY * panRatio;
+
+          ctx.drawImage(photo.img, px - dw / 2, py - dh / 2, dw, dh);
+        } else {
+          const g = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+          g.addColorStop(0, "#1B3A6B");
+          g.addColorStop(1, "#0E2447");
+          ctx.fillStyle = g;
+          ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+          ctx.fillStyle = "rgba(191,212,255,0.92)";
+          ctx.font = "800 " + Math.round(radius * 0.62) + "px Inter, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(member.initials || "TZ", cx, cy + 2);
+        }
+
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 2, 0, Math.PI * 2);
+        ctx.strokeStyle = "#D9A441";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 9, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* ---------- Front Card ---------- */
+      function drawFront(member, role, contact, siteUrl) {
+        const ctx = ctxF;
+        ctx.clearRect(0, 0, W, H);
+        drawBackground(ctx);
+
+        drawBrandBadge(ctx, 54, 42);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "rgba(220,231,255,0.82)";
+        ctx.font = "600 14.5px Inter, Arial, sans-serif";
+        ctx.fillText("TANZANIAN UAV TECHNOLOGY & ENGINEERING INITIATIVE", 180, 67);
+
+        ctx.fillStyle = "#D9A441";
+        ctx.fillRect(54, 108, 76, 4);
+
+        drawCardPhoto(ctx, member, 840, 245, 128);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 50px Inter, Arial, sans-serif";
+        const nameLines = wrapLines(ctx, member.nameEn, 600);
+        let ny = 186;
+        for (const l of nameLines) {
+          ctx.fillText(l, 54, ny);
+          ny += 56;
+        }
+
+        // Selected role
+        ctx.fillStyle = "#BFD4FF";
+        ctx.font = "600 24px Inter, Arial, sans-serif";
+        const roleLines = wrapLines(ctx, role.en, 610);
+        let ry = ny + 8;
+        for (const l of roleLines) {
+          ctx.fillText(l, 54, ry);
+          ry += 31;
+        }
+
+        ctx.fillStyle = "rgba(255,255,255,0.68)";
+        ctx.font = "500 19px Inter, Arial, sans-serif";
+        ctx.fillText(member.cityEn, 54, ry + 4);
+
+        const baseY = 420;
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.font = "600 20.5px Inter, Arial, sans-serif";
+        ctx.fillText(contact.email, 54, baseY);
+
+        ctx.fillStyle = "rgba(255,255,255,0.82)";
+        ctx.font = "500 19.5px Inter, Arial, sans-serif";
+        ctx.fillText("WhatsApp / Phone: " + contact.phone, 54, baseY + 32);
+
+        let nextY = baseY + 60;
+        if (contact.telegram) {
+          ctx.fillText("Telegram: " + normalizeTelegram(contact.telegram), 54, nextY);
+          nextY += 28;
+        }
+
+        ctx.fillStyle = "#9EC0FF";
+        ctx.font = "600 17px Inter, Arial, sans-serif";
+        ctx.fillText(shortUrl(siteUrl), 54, Math.min(nextY + 8, 515));
+
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.fillRect(0, H - 44, W, 44);
+
+        ctx.fillStyle = "rgba(255,255,255,0.62)";
+        ctx.font = "500 14.5px Inter, Arial, sans-serif";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Exploratory initiative · Not an authorized partner", 54, H - 22);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.fillText("Tanzania · Russia", W - 54, H - 22);
+      }
+
+      /* ---------- Back Card ---------- */
+      function drawBack(member, role, siteUrl) {
+        const ctx = ctxB;
+        ctx.clearRect(0, 0, W, H);
+        drawBackground(ctx);
+
+        drawBrandBadge(ctx, 54, 42);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "rgba(220,231,255,0.78)";
+        ctx.font = "600 14px Inter, Arial, sans-serif";
+        const titleLines = wrapLines(ctx, "ТАНЗАНИЙСКАЯ ИНИЦИАТИВА ПО UAV-ТЕХНОЛОГИЯМ И ИНЖЕНЕРИИ", 560);
+        let ty = 112;
+        for (const l of titleLines) {
+          ctx.fillText(l, 54, ty);
+          ty += 20;
+        }
+
+        ctx.fillStyle = "#D9A441";
+        ctx.fillRect(54, ty + 8, 68, 4);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 42px Inter, Arial, sans-serif";
+        const nameLines = wrapLines(ctx, member.nameRu, 590);
+        let ny = ty + 64;
+        for (const l of nameLines) {
+          ctx.fillText(l, 54, ny);
+          ny += 48;
+        }
+
+        // Selected role RU
+        ctx.fillStyle = "#BFD4FF";
+        ctx.font = "600 21px Inter, Arial, sans-serif";
+        const roleLines = wrapLines(ctx, role.ru, 595);
+        let ry = ny - 4;
+        for (const l of roleLines) {
+          ctx.fillText(l, 54, ry);
+          ry += 27;
+        }
+
+        ctx.fillStyle = "rgba(255,255,255,0.68)";
+        ctx.font = "500 18px Inter, Arial, sans-serif";
+        ctx.fillText(member.cityRu, 54, ry + 4);
+
+        ctx.fillStyle = "#9EC0FF";
+        ctx.font = "600 17px Inter, Arial, sans-serif";
+        ctx.fillText(shortUrl(siteUrl), 54, 492);
+
+        const tileSize = 286;
+        const tx = W - tileSize - 54;
+        const tyTile = 132;
+
+        ctx.fillStyle = "#FFFFFF";
+        roundRect(ctx, tx, tyTile, tileSize, tileSize, 20);
+        ctx.fill();
+
+        if (qr.loaded && qr.img) {
+          ctx.drawImage(qr.img, tx + 18, tyTile + 18, tileSize - 36, tileSize - 36);
+        } else {
+          ctx.fillStyle = "#071326";
+          ctx.font = "600 14px Inter, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("QR loading...", tx + tileSize / 2, tyTile + tileSize / 2);
+          ctx.textAlign = "left";
+        }
+
+        ctx.fillStyle = "rgba(255,255,255,0.72)";
+        ctx.font = "600 13px Inter, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("НАВЕДИТЕ КАМЕРУ ТЕЛЕФОНА", tx + tileSize / 2, tyTile + tileSize + 26);
+        ctx.textAlign = "left";
+
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.fillRect(0, H - 44, W, 44);
+
+        ctx.fillStyle = "rgba(255,255,255,0.62)";
+        ctx.font = "500 14.5px Inter, Arial, sans-serif";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Исследовательский этап · Не является авторизованным партнёром", 54, H - 22);
+      }
+
+      function ensureQr(url, cb) {
+        if (qr.lastUrl === url && qr.loaded && qr.img) {
+          cb();
+          return;
+        }
+        if (typeof QRCode === "undefined") {
+          qr.loaded = false;
+          qr.img = null;
+          cb();
+          return;
+        }
+
+        QRCode.toDataURL(url, {
+          width: 540,
+          margin: 1,
+          color: { dark: "#071326", light: "#FFFFFF" }
+        }).then(function (dataUrl) {
+          const img = new Image();
+          img.onload = function () {
+            qr.dataUrl = dataUrl;
+            qr.img = img;
+            qr.loaded = true;
+            qr.lastUrl = url;
+            cb();
+          };
+          img.onerror = function () {
+            qr.loaded = false;
+            qr.img = null;
+            cb();
+          };
+          img.src = dataUrl;
+        }).catch(function () {
+          qr.loaded = false;
+          qr.img = null;
+          cb();
+        });
+      }
+
+      function render() {
+        const member = MEMBERS[els.memberSelect.value] || MEMBERS.ndomele;
+        const role = getSelectedRole();
+        const contact = getContact();
+        const siteUrl = els.siteUrl.value.trim() || "https://kibi-sigz.github.io/tz-uav-site/";
+
+        drawCropStage();
+
+        ensureQr(siteUrl, function () {
+          drawFront(member, role, contact, siteUrl);
+          drawBack(member, role, siteUrl);
+        });
+      }
+
+      /* ---------- Photo handlers ---------- */
+      els.photoInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            photo.img = img;
+            photo.loaded = true;
+            photo.zoom = 1;
+            photo.panX = 0;
+            photo.panY = 0;
+            els.zoomRange.value = "1";
+            els.zoomLabel.textContent = "1.00×";
+            render();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      els.zoomRange.addEventListener("input", function () {
+        photo.zoom = parseFloat(els.zoomRange.value) || 1;
+        els.zoomLabel.textContent = photo.zoom.toFixed(2) + "×";
+        clampPan();
+        render();
+      });
+
+      els.btnResetPhoto.addEventListener("click", function () {
+        if (!photo.img) return;
+        photo.zoom = 1;
+        photo.panX = 0;
+        photo.panY = 0;
+        els.zoomRange.value = "1";
+        els.zoomLabel.textContent = "1.00×";
+        render();
+      });
+
+      els.btnRemovePhoto.addEventListener("click", function () {
+        photo.img = null;
+        photo.loaded = false;
+        photo.zoom = 1;
+        photo.panX = 0;
+        photo.panY = 0;
+        els.photoInput.value = "";
+        els.zoomRange.value = "1";
+        els.zoomLabel.textContent = "1.00×";
+        render();
+      });
+
+      function pointerDown(e) {
+        if (!photo.img) return;
+        e.preventDefault();
+        photo.dragging = true;
+        const pt = getPoint(e);
+        photo.startX = pt.x;
+        photo.startY = pt.y;
+        photo.startPanX = photo.panX;
+        photo.startPanY = photo.panY;
+        if (els.cropStage.setPointerCapture && e.pointerId !== undefined) {
+          try { els.cropStage.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
+
+      function pointerMove(e) {
+        if (!photo.dragging || !photo.img) return;
+        e.preventDefault();
+        const pt = getPoint(e);
+        const rect = els.cropStage.getBoundingClientRect();
+        const scaleFactor = STAGE_SIZE / rect.width;
+        const dx = (pt.x - photo.startX) * scaleFactor;
+        const dy = (pt.y - photo.startY) * scaleFactor;
+
+        photo.panX = photo.startPanX + dx;
+        photo.panY = photo.startPanY + dy;
+        clampPan();
+        drawCropStage();
+        const member = MEMBERS[els.memberSelect.value] || MEMBERS.ndomele;
+        const role = getSelectedRole();
+        const contact = getContact();
+        const siteUrl = els.siteUrl.value.trim() || "https://kibi-sigz.github.io/tz-uav-site/";
+        drawFront(member, role, contact, siteUrl);
+      }
+
+      function pointerUp() {
+        if (!photo.dragging) return;
+        photo.dragging = false;
+      }
+
+      function getPoint(e) {
+        if (e.touches && e.touches.length) {
+          return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+        return { x: e.clientX, y: e.clientY };
+      }
+
+      els.cropStage.addEventListener("pointerdown", pointerDown);
+      window.addEventListener("pointermove", pointerMove);
+      window.addEventListener("pointerup", pointerUp);
+      window.addEventListener("pointercancel", pointerUp);
+
+      els.cropStage.addEventListener("wheel", function (e) {
+        if (!photo.img) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        photo.zoom = clamp(photo.zoom + delta, 1, 4);
+        els.zoomRange.value = photo.zoom.toFixed(2);
+        els.zoomLabel.textContent = photo.zoom.toFixed(2) + "×";
+        clampPan();
+        render();
+      }, { passive: false });
+
+      /* ---------- Other inputs ---------- */
+      els.memberSelect.addEventListener("change", function () {
+        setDefaultRoleForMember();
+        render();
+      });
+
+      els.roleSelect.addEventListener("change", render);
+      els.siteUrl.addEventListener("input", render);
+
+      els.contactModeInputs.forEach(function (input) {
+        input.addEventListener("change", function () {
+          const mode = getContactMode();
+          els.customFields.classList.toggle("hidden", mode !== "custom");
+          els.toggleLabels.forEach(function (lbl) {
+            const r = lbl.querySelector("input");
+            lbl.classList.toggle("active", r && r.checked);
+          });
+          render();
+        });
+      });
+
+      [els.customEmail, els.customPhone, els.customTelegram].forEach(function (el) {
+        el.addEventListener("input", render);
+      });
+
+      /* ---------- Export ---------- */
+      function downloadCanvas(canvas, filename) {
+        const link = document.createElement("a");
+        link.download = filename;
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      function fileBaseForCurrent() {
+        const m = MEMBERS[els.memberSelect.value] || MEMBERS.ndomele;
+        const roleKey = els.roleSelect.value || "role";
+        return m.nameEn.replace(/\s+/g, "_") + "_" + roleKey;
+      }
+
+      document.getElementById("btnPrint").addEventListener("click", function () {
+        const member = MEMBERS[els.memberSelect.value] || MEMBERS.ndomele;
+        const role = getSelectedRole();
+        const contact = getContact();
+        const siteUrl = els.siteUrl.value.trim() || "https://kibi-sigz.github.io/tz-uav-site/";
+        ensureQr(siteUrl, function () {
+          drawFront(member, role, contact, siteUrl);
+          drawBack(member, role, siteUrl);
+          setTimeout(function () { window.print(); }, 60);
+        });
+      });
+
+      document.getElementById("btnPngFront").addEventListener("click", function () {
+        downloadCanvas(els.canvasFront, fileBaseForCurrent() + "_front_EN.png");
+      });
+
+      document.getElementById("btnPngBack").addEventListener("click", function () {
+        downloadCanvas(els.canvasBack, fileBaseForCurrent() + "_back_RU.png");
+      });
+
+      document.getElementById("btnPngBoth").addEventListener("click", function () {
+        const base = fileBaseForCurrent();
+        downloadCanvas(els.canvasFront, base + "_front_EN.png");
+        setTimeout(function () {
+          downloadCanvas(els.canvasBack, base + "_back_RU.png");
+        }, 250);
+      });
+
+      /* ---------- Init ---------- */
+      populateRoles();
+      setDefaultRoleForMember();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(render);
+      } else {
+        render();
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
