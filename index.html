@@ -158,6 +158,11 @@
     .photo-status.error { color: #B42318; }
     .photo-status.ok { color: #067647; }
 
+    .photo-hint {
+      font-size: 11.5px; color: var(--muted); text-align: center;
+      margin: 0; line-height: 1.4;
+    }
+
     .contact-toggle {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
     }
@@ -297,9 +302,9 @@
               </div>
             </div>
 
-            <!-- Explicit accept list avoids Edge Visual Search popup -->
+            <!-- Standard native input as fallback -->
             <input class="visually-hidden-file" type="file" id="photoInput"
-                   accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif">
+                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
 
             <div class="zoom-row">
               <span>Zoom</span>
@@ -308,7 +313,12 @@
             </div>
 
             <div class="photo-buttons">
-              <button type="button" class="file-btn" id="btnUploadPhoto">Upload photo</button>
+              <button type="button" class="file-btn" id="btnUploadPhoto">Choose local photo</button>
+              <button type="button" class="btn-mini" id="btnPastePhoto">Paste from clipboard</button>
+            </div>
+
+            <div class="photo-buttons" style="grid-template-columns:1fr 1fr;">
+              <button type="button" class="btn-mini" id="btnStandardPicker">Standard picker</button>
               <button type="button" class="btn-mini" id="btnResetPhoto">Center / Reset</button>
             </div>
 
@@ -317,6 +327,10 @@
             </div>
 
             <div class="photo-status" id="photoStatus"></div>
+            <p class="photo-hint">
+              “Choose local photo” opens directly in Downloads and skips the cloud/mobile panel.
+              If Windows shows “Upload from mobile”, ignore it and click <strong>This PC → Downloads</strong>.
+            </p>
           </div>
         </div>
 
@@ -463,6 +477,8 @@
         cropEmptyHint: document.getElementById("cropEmptyHint"),
         photoInput: document.getElementById("photoInput"),
         btnUploadPhoto: document.getElementById("btnUploadPhoto"),
+        btnPastePhoto: document.getElementById("btnPastePhoto"),
+        btnStandardPicker: document.getElementById("btnStandardPicker"),
         zoomRange: document.getElementById("zoomRange"),
         zoomLabel: document.getElementById("zoomLabel"),
         btnResetPhoto: document.getElementById("btnResetPhoto"),
@@ -875,11 +891,10 @@
         });
       }
 
-      /* ---------- Photo loading (resize + error handling) ---------- */
+      /* ---------- Photo loading ---------- */
       function processFile(file) {
         if (!file) return;
 
-        // Check type / extension
         const name = (file.name || "").toLowerCase();
         const isHeic = /\.(heic|heif)$/i.test(name) || /heic|heif/i.test(file.type || "");
         if (isHeic) {
@@ -905,7 +920,6 @@
           };
           tempImg.onload = function () {
             try {
-              // Downscale huge phone images to max 1600px for fast, reliable canvas
               const maxDim = 1600;
               const w = tempImg.naturalWidth;
               const h = tempImg.naturalHeight;
@@ -959,19 +973,78 @@
         reader.readAsDataURL(file);
       }
 
-      // Explicit button trigger (reliable across Edge/Chrome/Safari)
+      /* ---------- Pickers: modern local picker + standard fallback ---------- */
+      async function chooseLocalPhoto() {
+        // Modern Chromium/Edge picker: opens directly in Downloads, skips cloud/mobile pane
+        if (window.showOpenFilePicker) {
+          try {
+            const handles = await window.showOpenFilePicker({
+              multiple: false,
+              startIn: "downloads",
+              types: [{
+                description: "Image files (JPG, PNG, WEBP)",
+                accept: {
+                  "image/jpeg": [".jpg", ".jpeg"],
+                  "image/png": [".png"],
+                  "image/webp": [".webp"]
+                }
+              }]
+            });
+            if (handles && handles[0]) {
+              const file = await handles[0].getFile();
+              processFile(file);
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") return; // user cancelled
+            // fall through to standard input
+          }
+        }
+        // Fallback
+        els.photoInput.value = "";
+        els.photoInput.click();
+      }
+
+      async function pasteFromClipboard() {
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.read) {
+            setPhotoStatus("Clipboard read not supported. Copy image and press Ctrl+V, or drag & drop.", "error");
+            return;
+          }
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            const imgType = item.types.find(function (t) { return t.startsWith("image/"); });
+            if (imgType) {
+              const blob = await item.getType(imgType);
+              const file = new File([blob], "clipboard-image.png", { type: imgType });
+              processFile(file);
+              return;
+            }
+          }
+          setPhotoStatus("No image found in clipboard. Copy a photo first.", "error");
+        } catch (err) {
+          setPhotoStatus("Clipboard permission denied. Use Ctrl+V or drag & drop instead.", "error");
+        }
+      }
+
       els.btnUploadPhoto.addEventListener("click", function (e) {
+        e.preventDefault();
+        chooseLocalPhoto();
+      });
+
+      els.btnPastePhoto.addEventListener("click", function (e) {
+        e.preventDefault();
+        pasteFromClipboard();
+      });
+
+      els.btnStandardPicker.addEventListener("click", function (e) {
         e.preventDefault();
         els.photoInput.value = "";
         els.photoInput.click();
       });
 
-      // Clicking the circular stage opens file picker if empty (or always if not dragging)
       els.cropStage.addEventListener("click", function () {
-        if (!photo.img) {
-          els.photoInput.value = "";
-          els.photoInput.click();
-        }
+        if (!photo.img) chooseLocalPhoto();
       });
 
       els.photoInput.addEventListener("change", function (e) {
@@ -979,7 +1052,7 @@
         processFile(file);
       });
 
-      // Drag & Drop onto circle
+      // Drag & Drop
       els.cropStage.addEventListener("dragover", function (e) {
         e.preventDefault();
         els.cropStage.style.borderColor = "#1D4ED8";
@@ -994,7 +1067,7 @@
         processFile(file);
       });
 
-      // Paste image (Ctrl+V) anywhere on page
+      // Ctrl+V anywhere
       document.addEventListener("paste", function (e) {
         const items = (e.clipboardData && e.clipboardData.items) || [];
         for (let i = 0; i < items.length; i++) {
